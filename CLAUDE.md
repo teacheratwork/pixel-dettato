@@ -1,8 +1,10 @@
 # pixel-dettato
 
 "Pixel di Natale": static web app for a coding class (primary school, 3rd grade,
-18/12/2026): pairs of children, one dictates a 10x10 pixel drawing row by row
-("Riga 3: 3 bianchi, 4 verdi, 3 bianchi"), the other colours it on their own PC.
+18/12/2026): pairs of children, one dictates a 10x10 pixel drawing, the other colours it
+on their own PC. The dictating view shows the whole drawing with no reading aids (no row
+selection, no counts): the dictating strategy is the child's own choice (teacher's decision,
+17/12). Columns are letters A-J, rows numbers 1-10, same font, so a square is "A3".
 UI in Italian. Slides of the lesson: `../../scuola/progetti/coding-robotica/11-pixel-dettato/`
 (its `genera-slide.py` also writes `docs/bit-cappello.svg`).
 
@@ -14,7 +16,7 @@ Language note: `dev/` subproject — code, comments and docs in English, except
 docs/              published by GitHub Pages (branch main, folder /docs) — the whole app
   index.html       screens: home (role) -> choose (drawing) -> play; overlays
   drawings.js      colours (Italian singular/plural names) and the 6 drawings
-  logic.js         pure logic (toggle rule, row counts, differences), tested in Node
+  logic.js         pure logic (toggle rule, differences; row counts unused by the UI), tested in Node
   app.js           DOM and state; grids saved in localStorage ("pixel-dettato:v1:...")
   style.css
   404.html         redirect to the app (see Remotes: the short link needs it)

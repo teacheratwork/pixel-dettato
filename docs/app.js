@@ -2,7 +2,7 @@
  *
  * Flow: home (who are you? dictate / colour) -> choose (drawing 1-6 or free) -> play.
  * Modes on the play screen:
- *   detta        dictating a ready drawing: one row highlighted, optional counts
+ *   detta        dictating a ready drawing: the whole picture, the child picks the strategy
  *   colora       colouring a ready drawing: palette, click rule, "Controlla"
  *   libero-disegna  free mode, dictating child first draws their own picture
  *   libero-detta    ...then dictates it (same view as "detta", on their own grid)
@@ -21,7 +21,6 @@
     mode: null,        // see the header
     grid: L.emptyGrid(),
     color: null,       // selected colour key
-    row: 0,            // highlighted row when dictating
     wrong: {}          // "r,c" -> true: squares marked with a red X after "Controlla"
   };
 
@@ -76,7 +75,6 @@
     state.drawing = drawing;
     if (drawing) state.mode = state.role;
     else state.mode = state.role === "detta" ? "libero-disegna" : "libero-colora";
-    state.row = 0;
     state.wrong = {};
     state.grid = state.mode === "detta" ? drawing.rows.slice() : load();
     var palette = drawing ? L.usedColors(drawing.rows, D.FREE_PALETTE) : D.FREE_PALETTE;
@@ -95,7 +93,8 @@
     var head = document.createElement("div");
     head.className = "brow head";
     head.innerHTML = '<span class="rlabel"></span>';
-    for (var c = 0; c < SIZE; c++) head.innerHTML += '<span class="clabel">' + (c + 1) + "</span>";
+    // columns are letters, rows numbers: a square has a name like a chessboard, "A3"
+    for (var c = 0; c < SIZE; c++) head.innerHTML += '<span class="clabel">' + String.fromCharCode(65 + c) + "</span>";
     board.appendChild(head);
     for (var r = 0; r < SIZE; r++) {
       var row = document.createElement("div");
@@ -110,7 +109,7 @@
         cell.className = "cell";
         cell.dataset.r = r;
         cell.dataset.c = c2;
-        cell.setAttribute("aria-label", "riga " + (r + 1) + ", quadretto " + (c2 + 1));
+        cell.setAttribute("aria-label", "quadretto " + String.fromCharCode(65 + c2) + (r + 1));
         row.appendChild(cell);
       }
       board.appendChild(row);
@@ -121,11 +120,7 @@
 
   function onBoardClick(e) {
     var cell = e.target.closest(".cell");
-    var row = e.target.closest(".brow");
-    if (isDictating()) {                       // dictating: a click picks the row to read
-      if (row && row.dataset.r !== undefined) { state.row = +row.dataset.r; render(); }
-      return;
-    }
+    if (isDictating()) return;                 // dictating: the picture is read-only
     if (!cell || !state.color) return;
     var r = +cell.dataset.r, c = +cell.dataset.c;
     state.grid = L.toggleCell(state.grid, r, c, state.color);
@@ -154,20 +149,10 @@
       cells[i].style.background = COLORS[k].hex;
       cells[i].classList.toggle("wrong", !!state.wrong[r + "," + c]);
     }
-    var rows = board.querySelectorAll(".brow[data-r]");
-    for (var j = 0; j < rows.length; j++) rows[j].classList.toggle("current", dict && +rows[j].dataset.r === state.row);
 
     $("panel-detta").hidden = !dict;
     $("panel-colora").hidden = dict;
     if (dict) {
-      $("row-num").textContent = state.row + 1;
-      $("row-prev").disabled = state.row === 0;
-      $("row-next").disabled = state.row === SIZE - 1;
-      var showCounts = $("show-counts").checked;
-      // non-breaking space: "4 rossi" never splits over two lines
-      $("counts").textContent = L.describeRow(state.grid[state.row], COLORS).replace(/(\d+) /g, "$1\u00A0");
-      $("counts").hidden = !showCounts;
-      $("counts-hint").hidden = showCounts;
       $("back-to-draw").hidden = state.mode !== "libero-detta";
     } else {
       $("check").hidden = state.mode !== "colora";
@@ -175,11 +160,6 @@
       var sw = $("palette").querySelectorAll(".swatch");
       for (var s = 0; s < sw.length; s++) sw[s].classList.toggle("selected", sw[s].dataset.k === state.color);
     }
-  }
-
-  function moveRow(delta) {
-    state.row = Math.max(0, Math.min(SIZE - 1, state.row + delta));
-    render();
   }
 
   // ---------- palette ----------
@@ -242,9 +222,6 @@
   document.querySelectorAll(".back").forEach(function (b) {
     b.addEventListener("click", function () { show(b.dataset.go); });
   });
-  $("row-prev").addEventListener("click", function () { moveRow(-1); });
-  $("row-next").addEventListener("click", function () { moveRow(1); });
-  $("show-counts").addEventListener("change", render);
   $("check").addEventListener("click", check);
   $("win-close").addEventListener("click", function () { $("win").hidden = true; });
   $("clear").addEventListener("click", function () { $("confirm").hidden = false; });
@@ -264,18 +241,11 @@
       return;
     }
     state.mode = "libero-detta";
-    state.row = 0;
     render();
   });
   $("back-to-draw").addEventListener("click", function () {
     state.mode = "libero-disegna";
     $("message").textContent = "";
     render();
-  });
-  // keyboard for the dictating child: arrow up/down change row
-  document.addEventListener("keydown", function (e) {
-    if ($("play").hidden || !isDictating()) return;
-    if (e.key === "ArrowDown") { moveRow(1); e.preventDefault(); }
-    if (e.key === "ArrowUp") { moveRow(-1); e.preventDefault(); }
   });
 })();

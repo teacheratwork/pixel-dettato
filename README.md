@@ -7,7 +7,8 @@ Uno **detta**, l'altro **colora**: ognuno apre la stessa pagina sul proprio PC, 
 **Senza internet:** copiare la cartella `docs/` su una chiavetta e aprire `index.html` (funziona anche da file, provato).
 
 ## Come funziona
-- **Detto** — vede il disegno e il suo nome; una riga alla volta è evidenziata (▲ ▼, frecce della tastiera o clic sulla riga). «Mostra i numeri» scrive il conteggio già fatto («4 rossi, 2 gialli, 4 rossi») per chi fa fatica a contare.
+- **Detto** — vede il disegno intero e il suo nome, senza aiuti: la strategia per dettarlo (righe, colonne, coordinate…) la sceglie il bambino.
+- **Griglia** — colonne con le lettere A–J, righe con i numeri 1–10, stesso carattere: ogni quadretto ha un nome come «A3».
 - **Coloro** — griglia vuota con i soli colori del disegno; clic = colora, clic con lo stesso colore = cancella, clic con un altro colore = sostituisce. **✅ Controlla** segna con una X rossa i quadretti sbagliati; se è tutto giusto: «Bravissimi!», coriandoli e il nome del disegno (prima resta nascosto).
 - **Disegno libero** — chi detta disegna prima il suo (12 colori), poi «Ora lo detto!»; chi colora ha la griglia libera, senza controllo: alla fine si confrontano gli schermi.
 - Il lavoro si salva nel browser del PC: se la pagina si ricarica non si perde nulla. «Cancella tutto» chiede conferma.

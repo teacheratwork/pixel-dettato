@@ -159,6 +159,9 @@ async function main() {
     await page.goto(base);
     ok(await page.eval(visible("#role-detta")) && await page.eval(visible("#role-colora")), "two role buttons visible");
     ok(await page.eval("document.querySelector('.hero-bit').naturalWidth > 0"), "Bit with the hat is loaded");
+    ok(await page.eval("[...document.querySelectorAll('.clabel')].map(e => e.textContent).join('')") === "ABCDEFGHIJ", "columns labelled A-J");
+    ok(await page.eval("[...document.querySelectorAll('.rlabel')].slice(1).map(e => e.textContent).join(',')") === "1,2,3,4,5,6,7,8,9,10", "rows labelled 1-10");
+    ok(await page.eval("getComputedStyle(document.querySelector('.clabel')).font === getComputedStyle(document.querySelector('.brow[data-r] .rlabel')).font"), "letters and numbers in the same font");
     await page.shot("01-home-1366");
     await page.click("#role-colora");
     ok(await page.eval(visible("#choose")), "choose screen shown");
@@ -266,41 +269,23 @@ async function main() {
     const regalo = D.DRAWINGS[2].rows;
     ok((await page.eval("document.getElementById('play-title').innerText")).includes("regalo"), "dictating child sees the name");
     ok(JSON.stringify(await page.eval(gridOnScreen)) === JSON.stringify(regalo), "dictating child sees the drawing");
-    ok(!(await page.eval(visible("#counts"))), "counts hidden by default");
-    ok(await page.eval("document.getElementById('row-num').innerText") === "1", "starts at row 1");
-    ok(await page.eval("document.getElementById('row-prev').disabled"), "«previous» disabled on row 1");
-    ok(await page.eval("document.querySelector('.brow.current').dataset.r") === "0", "row 1 highlighted");
-    await page.shot("07-dictate-row1");
-    await page.click("#show-counts");
-    ok(await page.eval(visible("#counts")), "counts shown after ticking");
-    ok(await page.eval("document.getElementById('counts').innerText.replace(/\\u00A0/g, ' ')") === L.describeRow(regalo[0], D.COLORS), "row 1 counts: " + L.describeRow(regalo[0], D.COLORS));
-    await page.click("#row-next");
-    ok(await page.eval("document.getElementById('row-num').innerText") === "2", "▼ goes to row 2");
-    await page.key("ArrowDown", "ArrowDown");
-    ok(await page.eval("document.getElementById('row-num').innerText") === "3", "arrow key down goes to row 3");
-    await page.key("ArrowUp", "ArrowUp");
-    ok(await page.eval("document.getElementById('row-num').innerText") === "2", "arrow key up goes back to row 2");
+    ok(await page.eval(visible("#dictate-text")), "dictating panel: only a short invitation");
+    ok(await page.eval("document.querySelectorAll('#row-prev, #row-next, #counts, #show-counts, .brow.current').length") === 0,
+       "no row selection, no counts: the strategy is up to the child");
+    ok(await page.eval("[...document.querySelectorAll('.cell')].every(c => getComputedStyle(c).opacity === '1')"), "the whole drawing at full strength");
     await page.click(cellSel(7, 3));
-    ok(await page.eval("document.getElementById('row-num').innerText") === "8", "clicking a square picks its row");
-    ok(JSON.stringify(await page.eval(gridOnScreen)) === JSON.stringify(regalo), "clicks do not change the model");
-    ok(await page.eval("document.getElementById('counts').innerText.replace(/\\u00A0/g, ' ')") === L.describeRow(regalo[7], D.COLORS), "row 8 counts");
-    for (let i = 0; i < 5; i++) await page.click("#row-next").catch(() => {});
-    ok(await page.eval("document.getElementById('row-num').innerText") === "10", "stops at row 10");
-    ok(await page.eval("document.getElementById('row-next').disabled"), "«next» disabled on row 10");
+    await page.key("ArrowDown", "ArrowDown");
+    ok(JSON.stringify(await page.eval(gridOnScreen)) === JSON.stringify(regalo), "clicks and keys do not change the drawing");
     ok(await page.eval("document.documentElement.scrollHeight <= innerHeight + 1"), "no vertical scrolling while dictating");
-    await page.shot("08-dictate-counts");
-    // every row of every drawing produces a description
-    // every row of every drawing, as the app shows it while dictating
-    let allRows = true;
+    await page.shot("07-dictate");
+    // every drawing is shown whole to the dictating child
+    let allShown = true;
     for (let i = 1; i <= 6; i++) {
       await page.click(".back");
       await page.click(`#drawing-${i}`);
-      for (let r = 0; r < 10; r++) {
-        await page.click(cellSel(r, 0));
-        if (await page.eval("document.getElementById('counts').innerText.replace(/\\u00A0/g, ' ')") !== L.describeRow(D.DRAWINGS[i - 1].rows[r], D.COLORS)) allRows = false;
-      }
+      if (JSON.stringify(await page.eval(gridOnScreen)) !== JSON.stringify(D.DRAWINGS[i - 1].rows)) allShown = false;
     }
-    ok(allRows, "counts correct on all 60 rows of the 6 drawings");
+    ok(allShown, "all 6 drawings shown correctly to the dictating child");
 
     // ===== 7. free drawing =====
     console.log("\n7. Free drawing");
@@ -319,8 +304,7 @@ async function main() {
     await page.click("#done-drawing");
     ok(await page.eval(visible("#panel-detta")), "switches to dictating own drawing");
     ok(await page.eval(visible("#back-to-draw")), "«Torna a disegnare» available");
-    await page.click("#row-next"); await page.click("#row-next");
-    ok(await page.eval("document.getElementById('counts').innerText.replace(/\\u00A0/g, ' ')") === "2 bianchi, 2 viola, 3 bianchi, 1 arancione, 2 bianchi", "counts of own row 3");
+    ok((await page.eval(gridOnScreen))[2] === "..PP...A..", "own drawing shown for dictating");
     await page.click("#back-to-draw");
     ok(await page.eval(visible("#palette")) && (await page.eval(gridOnScreen))[2] === "..PP...A..", "back to drawing, picture kept");
     await page.goto(base);
