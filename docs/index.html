@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel di Natale</title>
+  <link rel="icon" href="bit-cappello.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Home, step 1: who are you? -->
+  <section id="home" class="screen">
+    <header class="hero">
+      <img class="hero-bit" src="bit-cappello.svg" alt="Bit con il cappello di Natale">
+      <div>
+        <h1>Pixel di <span>Natale</span></h1>
+        <p class="fumetto">Uno <b>detta</b>, l'altro <b>colora</b>.<br>Chi sei tu?</p>
+      </div>
+    </header>
+    <div class="roles">
+      <button class="role" id="role-detta" data-role="detta">
+        <span class="role-icon">🗣️</span><span class="role-name">Detto</span>
+        <small>Vedo il disegno e lo detto al compagno</small>
+      </button>
+      <button class="role" id="role-colora" data-role="colora">
+        <span class="role-icon">🖍️</span><span class="role-name">Coloro</span>
+        <small>Ascolto il compagno e coloro i quadretti</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- Home, step 2: which drawing? (numbers only: the name would spoil the surprise) -->
+  <section id="choose" class="screen" hidden>
+    <div class="topbar">
+      <button class="back" data-go="home">⟵ Indietro</button>
+      <h2 id="choose-title">Scegli il disegno</h2>
+    </div>
+    <p class="hint" id="choose-hint">Scegliete lo <b>stesso numero</b> tutti e due!</p>
+    <div class="drawings" id="drawing-list"></div>
+  </section>
+
+  <!-- Play screen: the same for both roles, the side panel changes -->
+  <section id="play" class="screen" hidden>
+    <div class="topbar">
+      <button class="back" data-go="choose">⟵ Indietro</button>
+      <h2 id="play-title"></h2>
+    </div>
+    <div class="play-area">
+      <div class="board-wrap"><div class="board" id="board"></div></div>
+      <aside class="panel" id="panel">
+
+        <!-- dictating -->
+        <div id="panel-detta" hidden>
+          <div class="row-nav">
+            <button class="arrow" id="row-prev" aria-label="Riga precedente">▲</button>
+            <div class="row-label">Riga <span id="row-num">1</span></div>
+            <button class="arrow" id="row-next" aria-label="Riga successiva">▼</button>
+          </div>
+          <div class="counts" id="counts"></div>
+          <p class="hint small" id="counts-hint">Conta i quadretti della riga gialla, da sinistra a destra, e dettali al compagno.</p>
+          <label class="switch"><input type="checkbox" id="show-counts"> Mostra i numeri</label>
+          <button class="big secondary" id="back-to-draw" hidden>✏️ Torna a disegnare</button>
+        </div>
+
+        <!-- colouring (also: drawing your own picture in the free mode) -->
+        <div id="panel-colora" hidden>
+          <p class="panel-title">Scegli il colore:</p>
+          <div class="palette" id="palette"></div>
+          <p class="hint small">Clicca un quadretto per colorarlo.<br>Clicca di nuovo con lo stesso colore per cancellarlo.</p>
+          <button class="big" id="check">✅ Controlla</button>
+          <button class="big" id="done-drawing" hidden>🗣️ Ora lo detto!</button>
+          <p class="message" id="message" aria-live="polite"></p>
+          <button class="small-btn" id="clear">🗑️ Cancella tutto</button>
+        </div>
+
+      </aside>
+    </div>
+  </section>
+
+  <!-- Success overlay -->
+  <div class="overlay" id="win" hidden>
+    <div class="win-card">
+      <img src="bit-cappello.svg" alt="" class="win-bit">
+      <h2>Bravissimi!</h2>
+      <p id="win-text"></p>
+      <button class="big" id="win-close">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- Confirm "clear everything" (own dialog: no browser pop-ups) -->
+  <div class="overlay" id="confirm" hidden>
+    <div class="win-card">
+      <h2>Cancello tutto?</h2>
+      <p>Tutti i quadretti tornano bianchi.</p>
+      <div class="confirm-buttons">
+        <button class="big secondary" id="confirm-no">No</button>
+        <button class="big danger" id="confirm-yes">Sì, cancella</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script src="drawings.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
