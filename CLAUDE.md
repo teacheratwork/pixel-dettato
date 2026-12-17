@@ -17,6 +17,7 @@ docs/              published by GitHub Pages (branch main, folder /docs) — the
   logic.js         pure logic (toggle rule, row counts, differences), tested in Node
   app.js           DOM and state; grids saved in localStorage ("pixel-dettato:v1:...")
   style.css
+  404.html         redirect to the app (see Remotes: the short link needs it)
 tests/unit.test.js  node, no deps
 tests/e2e.js        Edge headless via DevTools protocol (Node >= 22: global WebSocket)
 ```
@@ -27,4 +28,6 @@ Drawing names are hidden from the colouring child until the check succeeds.
 ## Remotes
 - `origin` → `forgejo:samuele/pixel-dettato.git`
 - `github` → `https://github.com/teacheratwork/pixel-dettato.git` (public, Pages from /docs)
-Short link: `https://tinyurl.com/neve-pixel` (TinyURL alias, not editable).
+Short link: `https://tinyurl.com/neve-pixel` (TinyURL alias, not editable). It was created
+with an unencoded URL and points to `.../pixel-dettato/&alias=neve-pixel`: `docs/404.html`
+redirects every unknown path to the app, so the link works. Do not remove 404.html.
